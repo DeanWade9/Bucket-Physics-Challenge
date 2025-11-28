@@ -5,9 +5,11 @@ interface BucketVizProps {
   config: BucketConfig;
   state: BucketState;
   maxHeight: number; // For scaling SVG, expected in dm
+  lang: 'en' | 'zh';
+  customLabel: string;
 }
 
-const BucketViz: React.FC<BucketVizProps> = ({ config, state, maxHeight }) => {
+const BucketViz: React.FC<BucketVizProps> = ({ config, state, maxHeight, lang, customLabel }) => {
   // SVG ViewBox Setup
   const viewBoxHeight = 300;
   const viewBoxWidth = 200;
@@ -47,6 +49,22 @@ const BucketViz: React.FC<BucketVizProps> = ({ config, state, maxHeight }) => {
   // Scale stream width for visual effect.
   const streamWidth = Math.min(14, Math.max(0, state.flowRate * 40)); 
   const streamHeight = 60; // Length of water stream falling out
+
+  const t = lang === 'zh' ? {
+    pressure: "压强",
+    flow: "流速",
+    status: "状态",
+    empty: "已空",
+    draining: "排水中",
+    vol: "体积"
+  } : {
+    pressure: "Pressure",
+    flow: "Flow",
+    status: "Status",
+    empty: "EMPTY",
+    draining: "DRAINING",
+    vol: "Vol"
+  };
 
   return (
     <div className="flex flex-col items-center w-full">
@@ -120,7 +138,7 @@ const BucketViz: React.FC<BucketVizProps> = ({ config, state, maxHeight }) => {
           
           {/* Labels / Annotations */}
           <text x={centerX + rTopPx + 10} y={bottomY - (config.maxHeight * scaleY / 2)} className="text-xs fill-slate-500 font-mono">
-             Vol: {state.volume.toFixed(2)}L
+             {t.vol}: {state.volume.toFixed(2)}L
           </text>
            <text x={centerX - rTopPx - 60} y={currentSurfaceY} className="text-xs fill-blue-600 font-bold font-mono transition-all duration-75">
              h: {state.height.toFixed(2)}dm
@@ -130,19 +148,19 @@ const BucketViz: React.FC<BucketVizProps> = ({ config, state, maxHeight }) => {
       
       {/* Stats Card */}
       <div className={`mt-2 p-3 rounded-lg border w-full max-w-[220px] shadow-sm ${state.volume <= 0.01 ? 'bg-slate-100 opacity-70' : 'bg-white'}`}>
-        <h3 className="font-bold text-slate-800 text-center mb-2 text-lg border-b pb-1">{config.label}</h3>
+        <h3 className="font-bold text-slate-800 text-center mb-2 text-lg border-b pb-1">{customLabel}</h3>
         <div className="grid grid-cols-2 gap-y-1 text-sm">
-          <span className="text-slate-500">Pressure:</span>
+          <span className="text-slate-500">{t.pressure}:</span>
           <span className="text-right font-mono font-medium text-indigo-600">
              {(state.height * 0.98).toFixed(2)} kPa
           </span>
-          <span className="text-slate-500">Flow:</span>
+          <span className="text-slate-500">{t.flow}:</span>
           <span className="text-right font-mono font-medium text-blue-600">
              {state.flowRate.toFixed(2)} L/s
           </span>
-          <span className="text-slate-500">Status:</span>
+          <span className="text-slate-500">{t.status}:</span>
           <span className={`text-right font-bold ${state.volume <= 0.01 ? 'text-red-500' : 'text-green-600'}`}>
-            {state.volume <= 0.01 ? 'EMPTY' : 'DRAINING'}
+            {state.volume <= 0.01 ? t.empty : t.draining}
           </span>
         </div>
       </div>

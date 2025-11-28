@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
-import { Play, Pause, RotateCcw, Info } from 'lucide-react';
+import { Play, Pause, RotateCcw, Info, Languages } from 'lucide-react';
 import BucketViz from './components/BucketViz';
 import Charts from './components/Charts';
 import { runSimulation } from './utils/physics';
@@ -29,7 +29,49 @@ const BUCKET_B: BucketConfig = {
 
 const INITIAL_VOLUME = 1.0; // 1 Liter
 
+const translations = {
+  en: {
+    title: "Bucket Physics Challenge",
+    subtitle: "Which shape drains 1 Liter of water faster?",
+    principle: "Principle: Torricelli's Law & Hydrostatic Pressure",
+    bucketAEmpty: "Bucket A Empty!",
+    whyWinsTitle: "Why Bucket A Wins",
+    exp1Title: "1. Initial Height (Pressure)",
+    exp1Text: "With 1L of water, Bucket A (narrow bottom) fills up much higher than Bucket B. Since pressure depends on depth (P = ρgh), Bucket A has significantly higher initial pressure at the tap.",
+    exp2Title: "2. Sustained Pressure",
+    exp2Text: "As water drains from A, the wide top ensures the water level drops relatively slowly, maintaining high pressure for longer. Bucket B starts with low pressure and loses it immediately as the narrow neck drains instantly.",
+    settings: "Simulation Settings",
+    volume: "Water Volume",
+    speed: "Playback Speed",
+    speedNormal: "1.0x (Normal)",
+    bucketA: "Bucket A",
+    bucketB: "Bucket B",
+    liter: "Liter"
+  },
+  zh: {
+    title: "水桶物理挑战",
+    subtitle: "哪种形状的桶能更快排空1升水？",
+    principle: "原理：托里拆利定律与流体静压",
+    bucketAEmpty: "A 桶已排空！",
+    whyWinsTitle: "为什么 A 桶更快？",
+    exp1Title: "1. 初始高度（压力）",
+    exp1Text: "同样是1升水，A桶（底窄）的水位比B桶高得多。根据液体压强公式 (P = ρgh)，水位越高，底部的压强越大，流速越快。",
+    exp2Title: "2. 压力维持",
+    exp2Text: "随着水流出，A桶上宽下窄，上方水量大，液面下降较慢，能长时间维持高压。而B桶上窄下宽，液面下降极快，压力迅速衰减。",
+    settings: "模拟设置",
+    volume: "初始水量",
+    speed: "播放速度",
+    speedNormal: "1.0x (正常)",
+    bucketA: "A 桶",
+    bucketB: "B 桶",
+    liter: "升"
+  }
+};
+
 export default function App() {
+  const [lang, setLang] = useState<'en' | 'zh'>('en');
+  const t = translations[lang];
+
   // Pre-calculate simulation frames
   const simulationFrames = useMemo(() => {
     return runSimulation(BUCKET_A, BUCKET_B, INITIAL_VOLUME);
@@ -40,7 +82,7 @@ export default function App() {
   const [status, setStatus] = useState<SimulationStatus>(SimulationStatus.IDLE);
   const [frameIndex, setFrameIndex] = useState(0);
   const [playbackSpeed, setPlaybackSpeed] = useState(1);
-  const animationRef = useRef<number>();
+  const animationRef = useRef<number | null>(null);
 
   const currentFrame = simulationFrames[frameIndex];
 
@@ -98,18 +140,31 @@ export default function App() {
     }
   };
 
+  const toggleLanguage = () => {
+    setLang(prev => prev === 'en' ? 'zh' : 'en');
+  };
+
   return (
     <div className="min-h-screen flex flex-col items-center pb-12 bg-slate-50">
       {/* Header */}
       <header className="w-full bg-white border-b border-slate-200 py-6 px-4 mb-8">
         <div className="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
           <div>
-            <h1 className="text-3xl font-bold text-slate-900 tracking-tight">Bucket Physics Challenge</h1>
-            <p className="text-slate-500 mt-1">Which shape drains 1 Liter of water faster?</p>
+            <h1 className="text-3xl font-bold text-slate-900 tracking-tight">{t.title}</h1>
+            <p className="text-slate-500 mt-1">{t.subtitle}</p>
           </div>
-          <div className="flex items-center gap-2 text-sm font-medium text-slate-600 bg-slate-100 px-4 py-2 rounded-full border border-slate-200">
-            <Info size={18} className="text-blue-500" />
-            <span>Principle: Torricelli's Law & Hydrostatic Pressure</span>
+          <div className="flex flex-col sm:flex-row items-center gap-3">
+             <button 
+              onClick={toggleLanguage}
+              className="flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 border border-transparent hover:border-slate-200 transition-all"
+            >
+              <Languages size={18} />
+              {lang === 'en' ? '中文' : 'English'}
+            </button>
+            <div className="flex items-center gap-2 text-sm font-medium text-slate-600 bg-slate-100 px-4 py-2 rounded-full border border-slate-200">
+              <Info size={18} className="text-blue-500" />
+              <span>{t.principle}</span>
+            </div>
           </div>
         </div>
       </header>
@@ -125,14 +180,26 @@ export default function App() {
              
              {/* Dynamic Label showing the Winner */}
              {status === SimulationStatus.FINISHED && (
-               <div className="absolute top-6 left-1/2 transform -translate-x-1/2 bg-green-100 text-green-800 px-4 py-2 rounded-lg border border-green-200 font-bold animate-bounce z-10 shadow-sm">
-                 Bucket A Empty!
+               <div className="absolute top-6 left-1/2 transform -translate-x-1/2 bg-green-100 text-green-800 px-4 py-2 rounded-lg border border-green-200 font-bold animate-bounce z-10 shadow-sm whitespace-nowrap">
+                 {t.bucketAEmpty}
                </div>
              )}
 
              <div className="flex justify-around items-end h-[320px] pb-4">
-                <BucketViz config={BUCKET_A} state={currentFrame.bucketA} maxHeight={3} />
-                <BucketViz config={BUCKET_B} state={currentFrame.bucketB} maxHeight={3} />
+                <BucketViz 
+                  config={BUCKET_A} 
+                  state={currentFrame.bucketA} 
+                  maxHeight={3} 
+                  lang={lang}
+                  customLabel={t.bucketA}
+                />
+                <BucketViz 
+                  config={BUCKET_B} 
+                  state={currentFrame.bucketB} 
+                  maxHeight={3} 
+                  lang={lang}
+                  customLabel={t.bucketB}
+                />
              </div>
 
              {/* Timeline Controls */}
@@ -178,36 +245,36 @@ export default function App() {
           {/* Explanation Panel */}
           <div className="flex flex-col gap-4">
             <div className="bg-slate-900 text-white rounded-2xl p-6 shadow-lg">
-              <h2 className="text-xl font-bold mb-4 text-blue-300">Why Bucket A Wins</h2>
+              <h2 className="text-xl font-bold mb-4 text-blue-300">{t.whyWinsTitle}</h2>
               <div className="space-y-4 text-sm leading-relaxed text-slate-300">
                 <p>
-                  <strong className="text-white block mb-1">1. Initial Height (Pressure)</strong>
-                  With 1L of water, Bucket A (narrow bottom) fills up much higher than Bucket B. Since pressure depends on depth ($P = \rho gh$), Bucket A has significantly higher initial pressure at the tap.
+                  <strong className="text-white block mb-1">{t.exp1Title}</strong>
+                  {t.exp1Text}
                 </p>
                 <div className="h-px bg-slate-700 my-2"></div>
                 <p>
-                  <strong className="text-white block mb-1">2. Sustained Pressure</strong>
-                  As water drains from A, the wide top ensures the water level drops relatively slowly, maintaining high pressure for longer. Bucket B starts with low pressure and loses it immediately as the narrow neck drains instantly.
+                  <strong className="text-white block mb-1">{t.exp2Title}</strong>
+                  {t.exp2Text}
                 </p>
               </div>
             </div>
 
             <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex-1">
-              <h3 className="font-bold text-slate-800 mb-3">Simulation Settings</h3>
+              <h3 className="font-bold text-slate-800 mb-3">{t.settings}</h3>
               <div className="space-y-3 text-sm">
                 <div className="flex justify-between pb-2 border-b border-slate-100">
-                  <span className="text-slate-500">Water Volume</span>
-                  <span className="font-mono font-medium">{INITIAL_VOLUME} Liter</span>
+                  <span className="text-slate-500">{t.volume}</span>
+                  <span className="font-mono font-medium">{INITIAL_VOLUME} {t.liter}</span>
                 </div>
                 <div className="flex justify-between pb-2 border-b border-slate-100">
-                   <span className="text-slate-500">Playback Speed</span>
+                   <span className="text-slate-500">{t.speed}</span>
                    <select 
                     value={playbackSpeed} 
                     onChange={(e) => setPlaybackSpeed(Number(e.target.value))}
-                    className="bg-slate-100 border border-slate-300 rounded px-2 py-0.5 text-xs"
+                    className="bg-slate-100 border border-slate-300 rounded px-2 py-0.5 text-xs outline-none focus:border-blue-500"
                    >
                      <option value="0.5">0.5x</option>
-                     <option value="1">1.0x (Normal)</option>
+                     <option value="1">{t.speedNormal}</option>
                      <option value="2">2.0x</option>
                    </select>
                 </div>
@@ -219,7 +286,7 @@ export default function App() {
 
         {/* Data Charts */}
         <div className="h-[400px] w-full mt-4">
-          <Charts data={simulationFrames} currentTime={currentFrame.time} />
+          <Charts data={simulationFrames} currentTime={currentFrame.time} lang={lang} />
         </div>
 
       </main>
