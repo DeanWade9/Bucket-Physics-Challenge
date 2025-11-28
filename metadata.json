@@ -1,0 +1,5 @@
+{
+  "name": "Torricelli's Buckets",
+  "description": "An interactive physics simulation demonstrating how container geometry affects water pressure and flow rate according to Torricelli's Law.",
+  "requestFramePermissions": []
+}
